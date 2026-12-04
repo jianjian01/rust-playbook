@@ -1,36 +1,58 @@
 ---
 name: rust-design-guidelines
-description: Enforce Rust software design contracts, public API stability (SemVer), module and crate boundaries, Cargo feature additivity, standard trait implementations, panic/fallibility contracts, and unsafe soundness boundaries. Use when designing or modifying public APIs, cross-module or cross-crate interfaces, traits, Cargo features, or unsafe wrappers. Do not use for isolated private-function refactoring or pure Rust version lookups.
+description: Enforce Rust software design contracts, public API SemVer evolution, RPIT/RPITIT & auto-trait commitments, trait extension and dyn dispatch, standard trait laws, module/crate & dependency boundaries, Cargo feature additivity & no_std support, fallibility/cancellation/resource contracts, wire/persistence & CLI compatibility, and unsafe/FFI soundness boundaries. Use when designing or reviewing public APIs, cross-module or cross-crate interfaces, traits, Cargo features, wire/CLI formats, or unsafe/FFI wrappers. Do not use for isolated private-function refactoring (use rust-refactoring) or pure Rust version/semantic lookups (use rust-reference).
 ---
 
 # Rust Design Guidelines (Layer 3: Contracts & Architecture)
 
-Protect long-term API soundness, SemVer compatibility, and module boundaries when designing or reviewing cross-module and public Rust interfaces.
+Protect downstream commitments, module boundaries, and memory soundness by answering three questions before approving a design: **who can rely on this boundary, who must uphold each guarantee, and what minimal downstream evidence proves the commitment still holds?**
 
-## 1. Probe Project Constraints First
+## 1. Probe Project & Classify the Boundary First
 
-Before evaluating design contracts, establish the boundary you are working on:
+Inspect `Cargo.toml` (workspace + crate: `lib` vs. `bin`, `0.x` vs. `1.x` release policy, `edition`, `rust-version`, `[features]`, `no_std`, `[lints]`) and trace actual reachability (crate-root re-exports, `#[doc(hidden)]` macro paths, trait impls, exported symbols), then classify the boundary:
 
-1. `Cargo.toml` (workspace + crate): crate type (`lib` vs. `bin`), version (`0.x` vs. `1.x` SemVer expectations), `[features]`, `default-features`, `no_std` support, and `[lints]`.
-2. Visibility surface: Is the item `pub`, `pub(crate)`, or private? Is it re-exported at the crate root or prelude?
-3. Existing crate conventions: How does this codebase currently handle errors, builders, trait bounds, feature flags, and `unsafe`? **Existing project conventions take precedence** unless they violate soundness.
+| Tier | Boundary | Default Governance |
+|---|---|---|
+| **B0** | Private internals, `bin`-only modules | No SemVer ceremony; favor simplicity and exhaustive matching |
+| **B1** | `pub(crate)`, unpublished internal workspace crates with no external consumers (published lockstep crates remain **B2**) | Verify internal callers; do not simulate crates.io SemVer |
+| **B2** | Externally reachable `lib` `pub` API, re-exports, macros, Cargo features | Full commitment audit, SemVer classification, downstream witness |
+| **B3** | CLI, FFI ABI, wire format, persisted data, plugin protocol | Audit layout, behavior, and format compatibility beyond Rust types |
 
-## 2. Route to the Right Design Contract
+**Soundness spans B0–B3 unconditionally:** private `unsafe` can still make a public safe entry point unsound. Existing repo conventions govern style unless they violate soundness or a published contract.
 
-Load **only** the reference file(s) covering the architectural surface being changed:
+## 2. Route by Design Surface
+
+Load **`references/00-design-review-protocol.md`** for multi-boundary reviews, release migrations, or choosing verification gates. Otherwise load **1** primary contract file (at most 1 secondary if risks cross surfaces):
 
 | Design Surface / Review Trigger | Reference File |
 |---|---|
-| Adding, changing, or deprecating `pub` types, fields, enum variants, trait methods, or generic bounds; `#[non_exhaustive]`; sealed traits; SemVer hazard checks | `references/public-api-semver.md` |
-| Module hierarchy, visibility (`pub` vs. `pub(crate)`), re-exports/preludes, crate dependency direction, Cargo feature additivity & `no_std` hygiene | `references/modules-and-crates.md` |
-| Implementing standard traits (`Debug`, `Clone`, `Copy`, `Default`, `PartialEq`/`Eq`/`Hash`, `From`/`TryFrom`, `Display`/`Error`, `Send`/`Sync`), trait design ergonomics | `references/standard-traits.md` |
-| Deciding between `Result`, `Option`, and `panic!`; encoding invariants in types; `# Errors` / `# Panics` doc contracts | `references/fallibility-panics.md` |
-| Writing or auditing `unsafe` blocks, `unsafe fn`, `unsafe trait`, FFI boundaries, soundness invariants, and `// SAFETY:` comments | `references/unsafe-contracts.md` |
+| Boundary classification, irreversible commitment audit, downstream witnesses, automated gate matrix & tool blind spots (`cargo-semver-checks`, `cargo-hack`, Miri, `cargo-deny`) | `references/00-design-review-protocol.md` |
+| Reachable `pub` paths, `#[non_exhaustive]`, struct/enum construction & matching, validated constructors/builders/config evolution, deprecation & re-export transitions | `references/public-api-semver.md` |
+| RPIT / RPITIT lifetime capture (`use<..>`), silent `Send`/`Sync`/`Unpin` loss via private fields or hidden types, generic bound placement & implied bounds | `references/opaque-returns-and-auto-traits.md` |
+| Open vs. sealed traits, `dyn` compatibility (`Self: Sized`), default methods (`E0034`), blanket impls & coherence, `async fn` in traits `Send` commitments | `references/trait-extension-and-dispatch.md` |
+| `Eq`/`Hash`/`Ord` consistency, `Borrow` vs. `AsRef`, `Deref` pitfalls, `From` vs. `TryFrom`, `Copy`/`Default` evolution debt, `Display` stability vs. redacted `Debug` | `references/standard-trait-laws.md` |
+| Invariant ownership & dependency direction, module vs. crate split threshold, third-party type leakage across `pub` APIs, dependency hygiene | `references/modules-crates-and-dependencies.md` |
+| Cargo feature additivity & unification, additive `std`/`no_std` modeling, `dep/feat` vs. `dep?/feat`, MSRV policy, powerset & real `no_std` target verification | `references/features-and-platform-support.md` |
+| `Option`/`Result`/`panic!` contracts, `# Errors`/`# Panics` actionable clauses, post-failure state & retry/reconciliation, async cancellation, drop-handle vs. task-stop, Sans-IO boundaries | `references/fallibility-and-async-contracts.md` |
+| Non-local soundness & module privacy boundary, adversarial safe callers (panic, `mem::forget`, reentrancy, untrusted safe traits), `PhantomData`/variance, `unsafe impl Send/Sync`, `# Safety`/`// SAFETY:` | `references/unsafe-soundness-contracts.md` |
+| `*-sys`/wrapper/`cdylib` layering, ABI-safe types & `repr(C)`/`repr(transparent)`, pointer-to-ref validation, allocator pairing, callback quiescence, `"C"` vs. `"C-unwind"`, Edition 2024 `unsafe extern`/attrs, DLL boundaries | `references/ffi-boundary-contracts.md` |
+| Wire formats, on-disk persistence, backward/forward compatibility, rollback safety, unknown fields/variants, truncated/partial writes, immutable golden fixtures | `references/data-format-and-persistence-contracts.md` |
+| CLI exit codes, stdout vs. stderr separation, `--json` machine output, config precedence (CLI > env > file > default), non-interactive/TTY behavior | `references/cli-and-config-contracts.md` |
 
-## 3. Design Review Protocol
+## 3. Execute the Design Gate
 
-- **Distinguish `Must` from `Should`**:
-  - **Must** (hard invariants): Memory/type soundness (`unsafe` contracts), Cargo feature additivity, `Eq`/`Hash`/`Ord` consistency, and explicit SemVer-break warnings on published APIs.
-  - **Should** (engineering guidelines): Trait completeness, builder/type-state ergonomics, module cohesion, and doc completeness.
-- **Flag SemVer & soundness risks explicitly**: Whenever a change can break downstream callers or weaken an `unsafe` invariant, call it out before proposing code.
-- **Keep private internals light**: Do not impose public-API ceremony (e.g., `#[non_exhaustive]`, sealed traits, over-engineered wrappers) on `pub(crate)` or private modules unless justified by internal boundary clarity.
+1. **Inventory irreversible commitments**: Ask what breaks if you must reverse this choice in six months—construction/matching, trait implementation/dispatch, opaque capture/auto-traits, leaked third-party types, feature combinations, or observable error/cancellation behavior. Do not expose capabilities without a real consumer need.
+2. **Enforce three obligation tiers**:
+   - **Language & Soundness (Hard Block)**: Memory/type safety, FFI ABI, and `unsafe` invariants—including never relying on safe trait impls (`Hash`, `Ord`, `Read`, `Deref`) to prevent UB.
+   - **Published Contracts (Policy-Bound)**: SemVer compatibility (per `0.x`/`1.x` policy), Cargo feature additivity, declared MSRV/target/`no_std` support, documented `# Errors`/`# Panics`/cancellation semantics, and standard trait semantic laws (logic bugs if broken).
+   - **Design Conventions (Evidence-Driven)**: Builders, crate splits, common trait coverage, Sans-IO separation. Record rationale when deviating; never block on taste.
+3. **Require a downstream witness**: Never treat "crate compiles and unit tests pass" as proof of compatibility. For B2/B3 changes, run a minimal downstream caller under the target feature/platform matrix (a written-only, unexecuted witness yields **`Unverified`**, never `Pass`), and record one decision line:
+   **`Boundary & Consumers -> Prior Commitment -> Candidate Change -> Minimal Witness & Config -> Impact & Surface -> Verdict (Pass / Unverified / Block) -> Migration Path`**.
+
+## 4. Anti-Dogma Guardrails & Layer Handoffs
+
+- **Never** impose B2 ceremony (`#[non_exhaustive]`, sealed traits, public typestate, speculative crate splits) on B0/B1 code.
+- **Never** add `unsafe impl Send`/`Sync` to satisfy a guideline, or declare compatibility/soundness without running the applicable gate and noting its blind spots.
+- **Hand off cleanly**:
+  - Need exact language/Edition 2024/MSRV facts (`use<..>` stabilization, coherence, `unsafe extern` syntax, resolver rules)? Consult **`rust-reference`** (Layer 1).
+  - Contract is fixed and you need to choose or execute an internal implementation refactor? Hand off to **`rust-refactoring`** (Layer 2).
