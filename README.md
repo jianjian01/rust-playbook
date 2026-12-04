@@ -1,4 +1,8 @@
-# rust-skills
+# Rust Playbook for AI Coding Agents
+
+[![skills.sh](https://skills.sh/b/jianjian01/rust-playbook)](https://skills.sh/jianjian01/rust-playbook)
+[![Verify Skills](https://github.com/jianjian01/rust-playbook/actions/workflows/verify.yml/badge.svg)](https://github.com/jianjian01/rust-playbook/actions/workflows/verify.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 
 English | [简体中文](./README.zh-CN.md)
 
@@ -10,19 +14,19 @@ Install with the [Agent Skills CLI](https://github.com/vercel-labs/skills) (`npx
 
 ```bash
 # Install interactively (choose skills and target agents)
-npx skills add jianjian01/rust-skills
+npx skills add jianjian01/rust-playbook
 
 # Install all skills globally
-npx skills add jianjian01/rust-skills --all -g
+npx skills add jianjian01/rust-playbook --all -g
 
 # Install a specific layer only
-npx skills add jianjian01/rust-skills --skill rust-reference
-npx skills add jianjian01/rust-skills --skill rust-refactoring
-npx skills add jianjian01/rust-skills --skill rust-design-guidelines
-npx skills add jianjian01/rust-skills --skill rust-engineering-quality
+npx skills add jianjian01/rust-playbook --skill rust-reference
+npx skills add jianjian01/rust-playbook --skill rust-refactoring
+npx skills add jianjian01/rust-playbook --skill rust-design-guidelines
+npx skills add jianjian01/rust-playbook --skill rust-engineering-quality
 
 # Preview available skills without installing
-npx skills add jianjian01/rust-skills --list
+npx skills add jianjian01/rust-playbook --list
 ```
 
 ## Four-Layer Architecture
@@ -73,7 +77,7 @@ This is **not** a Rust tutorial for humans, nor a mirror of the Rust Reference. 
 - **Unchecked design boundaries**: Silently breaking SemVer or auto-traits in public APIs, violating Cargo feature additivity, or writing unsound `unsafe`/FFI wrappers.
 - **Unverified reviews & false-green releases**: Blocking PRs on style nitpicks while missing partial-commit bugs, lock-scope extensions, false-green tests, or broken `.crate` packages.
 
-`rust-skills` addresses these gaps with compact, high-signal, progressively disclosed skills written in English for token efficiency and alignment with official Rust diagnostics and terminology.
+`rust-playbook` addresses these gaps with compact, high-signal, progressively disclosed skills written in English for token efficiency and alignment with official Rust diagnostics and terminology.
 
 ## Baseline & Scope
 
@@ -91,10 +95,12 @@ This is **not** a Rust tutorial for humans, nor a mirror of the Rust Reference. 
 ## Project Directory & Contents
 
 ```text
-rust-skills/
+rust-playbook/
 ├── README.md
 ├── README.zh-CN.md
 ├── LICENSE
+├── scripts/
+│   └── verify.sh
 └── skills/
     ├── rust-reference/                      # Layer 1: Rust 2024, 1.85–1.104+ releases & semantics (31 files)
     │   ├── SKILL.md
@@ -167,6 +173,18 @@ rust-skills/
             ├── code-quality-and-maintainability.md
             ├── delivery-and-release-readiness.md
             └── test-effectiveness.md
+```
+
+## Verification
+
+Every skill's frontmatter, route table, relative links, and Rust 2024 doctests (26 reference files across Layers 2–4) are verified automatically via [`scripts/verify.sh`](./scripts/verify.sh):
+
+```bash
+# Run with your default rustdoc toolchain
+./scripts/verify.sh
+
+# Or test across multiple installed toolchains
+RUSTDOC_TOOLCHAINS="default 1.89" ./scripts/verify.sh
 ```
 
 ## License

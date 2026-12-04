@@ -1,4 +1,8 @@
-# rust-skills
+# Rust 工程实践手册（rust-playbook）
+
+[![skills.sh](https://skills.sh/b/jianjian01/rust-playbook)](https://skills.sh/jianjian01/rust-playbook)
+[![Verify Skills](https://github.com/jianjian01/rust-playbook/actions/workflows/verify.yml/badge.svg)](https://github.com/jianjian01/rust-playbook/actions/workflows/verify.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 
 [English](./README.md) | 简体中文
 
@@ -10,19 +14,19 @@
 
 ```bash
 # 交互式安装（选择需要安装的 Skill 和目标 AI 助手）
-npx skills add jianjian01/rust-skills
+npx skills add jianjian01/rust-playbook
 
 # 全局安装全部 Skill
-npx skills add jianjian01/rust-skills --all -g
+npx skills add jianjian01/rust-playbook --all -g
 
 # 仅安装指定层次的 Skill
-npx skills add jianjian01/rust-skills --skill rust-reference
-npx skills add jianjian01/rust-skills --skill rust-refactoring
-npx skills add jianjian01/rust-skills --skill rust-design-guidelines
-npx skills add jianjian01/rust-skills --skill rust-engineering-quality
+npx skills add jianjian01/rust-playbook --skill rust-reference
+npx skills add jianjian01/rust-playbook --skill rust-refactoring
+npx skills add jianjian01/rust-playbook --skill rust-design-guidelines
+npx skills add jianjian01/rust-playbook --skill rust-engineering-quality
 
 # 预览仓库中可用的 Skill（不执行安装）
-npx skills add jianjian01/rust-skills --list
+npx skills add jianjian01/rust-playbook --list
 ```
 
 ## 四层架构
@@ -73,7 +77,7 @@ npx skills add jianjian01/rust-skills --list
 - **失控的设计边界**：无意中破坏公共 API 的 SemVer 兼容性或 auto-trait、违背 Cargo feature 加性，或写出不满足 soundness 的 `unsafe`/FFI 封装。
 - **缺证据的审查与假绿发布**：拿风格细节阻断干净 PR，却漏掉部分提交污染、锁作用域延长、假绿测试或打包后缺失资源的 `.crate` 产物。
 
-`rust-skills` 针对这些问题提供高信噪比、渐进式披露的知识模块。所有 Skill 内容均使用英文编写，以获得更高的 token 效率，并与 Rust 官方术语及编译器诊断信息保持一致。
+`rust-playbook` 针对这些问题提供高信噪比、渐进式披露的知识模块。所有 Skill 内容均使用英文编写，以获得更高的 token 效率，并与 Rust 官方术语及编译器诊断信息保持一致。
 
 ## 基线与范围
 
@@ -91,10 +95,12 @@ npx skills add jianjian01/rust-skills --list
 ## 项目目录与内容列表
 
 ```text
-rust-skills/
+rust-playbook/
 ├── README.md
 ├── README.zh-CN.md
 ├── LICENSE
+├── scripts/
+│   └── verify.sh
 └── skills/
     ├── rust-reference/                      # 第一层：Rust 2024、1.85–1.104+ 版本特性与语义参考（31 篇）
     │   ├── SKILL.md
@@ -167,6 +173,18 @@ rust-skills/
             ├── code-quality-and-maintainability.md
             ├── delivery-and-release-readiness.md
             └── test-effectiveness.md
+```
+
+## 校验
+
+全部 Skill 的 frontmatter、路由表、相对链接以及 L2–L4 的 26 篇 Rust 2024 doctest 均通过 [`scripts/verify.sh`](./scripts/verify.sh) 自动校验：
+
+```bash
+# 使用当前默认 rustdoc 工具链校验
+./scripts/verify.sh
+
+# 或指定多个已安装的 Rust 工具链批量校验
+RUSTDOC_TOOLCHAINS="default 1.89" ./scripts/verify.sh
 ```
 
 ## 开源协议
