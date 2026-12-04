@@ -129,5 +129,5 @@ assert_eq!(second.user_agent, None);
 
 ## 4. Verification Gate
 
-- Run `cargo semver-checks -p <pkg> --baseline-version <old>` across supported targets and feature sets.
-- Because `#[non_exhaustive]`, privacy, and glob-import/ambiguity rules behave differently inside the defining crate, verify B2 changes with an **isolated downstream crate fixture** covering old paths, struct literals, exhaustive `match`, and builder call sites.
+- Run `cargo semver-checks -p <pkg> --baseline-version <old>` across supported targets and feature sets if installed locally (never download or `cargo install` missing tools; record as `Unverified (missing tool)` if absent).
+- Because `#[non_exhaustive]`, privacy, and glob-import/ambiguity rules behave differently inside the defining crate, verify B2 changes with an external downstream test (an integration test in `tests/*.rs`, or a separate temporary crate when testing feature unification or `.crate` packaging) covering old paths, struct literals, exhaustive `match`, and builder call sites.

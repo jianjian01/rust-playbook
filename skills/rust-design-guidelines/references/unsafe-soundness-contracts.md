@@ -113,5 +113,5 @@ let _ = raw_read(&raw const x); // E0133: call to unsafe function is unsafe
 
 ## 5. Verification Gate (Miri & Blind Spots)
 
-- Run `cargo +nightly miri test -p <pkg> <unsafe-filter>` covering empty/full boundaries, ZSTs (`()`), panicking `Drop`/`Clone`, `mem::forget`, and multi-threaded runs with varied preemption seeds.
+- Run `cargo +nightly miri test -p <pkg> <unsafe-filter>` (if nightly + miri is installed locally; do not install toolchains/components unless requested—record as `Unverified` if absent) covering empty/full boundaries, ZSTs (`()`), panicking `Drop`/`Clone`, `mem::forget`, and multi-threaded runs with varied preemption seeds.
 - **Residual blind spot:** Green Miri only means *executed paths and schedules* had no detected UB; it cannot prove soundness for unexecuted branches, untested interleavings, or missing adversarial caller cases. Manual invariant proofs remain mandatory.

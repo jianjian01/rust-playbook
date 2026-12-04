@@ -50,6 +50,8 @@ Verify additive contracts with **two isolated downstream consumers** (one enabli
 
 ## 4. Verification Gate
 
+Run only the checks whose tool, target, or toolchain is **already installed locally**. Never run `rustup target add`, `rustup toolchain install`, `cargo install`, or download external binaries/sysroots unless the user explicitly asks—record unrun checks as `Unverified (missing tool/target)`.
+
 ```bash
 # 1. Supported feature powerset (run in a clean copy/CI; `--no-dev-deps` temporarily edits Cargo.toml)
 #    Use `--exclude-features` if you explicitly document mutually exclusive pairs.

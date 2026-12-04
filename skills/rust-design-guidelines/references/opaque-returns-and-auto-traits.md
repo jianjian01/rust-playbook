@@ -92,4 +92,4 @@ Never add `unsafe impl Send`/`Sync` merely to satisfy an auto-trait test.
 
 - Keep a dedicated `auto_trait_contract` test asserting `Send`/`Sync`/`Unpin` on every B2 type and opaque return that promises them.
 - For intentionally non-`Send`/`Sync` types, guard against accidental leaks with a negative assertion (`static_assertions::assert_not_impl_any!` as dev-dep) or a UI test asserting the exact error code (`E0277`), since plain `compile_fail` can pass for unrelated errors.
-- Run `cargo semver-checks` **plus** caller-side tests covering early input `drop(...)` and generic consumers relying on implied bounds.
+- Run `cargo semver-checks` (if installed locally; never install/download missing tools—record as `Unverified` if absent) **plus** caller-side tests covering early input `drop(...)` and generic consumers relying on implied bounds.
