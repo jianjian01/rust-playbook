@@ -62,9 +62,9 @@ For every B2/B3 change, pair two witnesses whenever feasible and sanity-check th
 
 ## 4. Automated Verification Gates & Residual Blind Spots
 
-Run the narrowest gate triggered by the change surface in PRs; run the full matrix at release time. Never treat a green tool as proof beyond its blind spots:
+Run the narrowest gate triggered by the change surface in PRs; run the full matrix at release time. **Never download external binaries, install toolchains/targets, or assemble custom sysroots** to satisfy a gate unless the user explicitly asks—if an optional tool (`cargo-semver-checks`, `cargo-hack`, `cargo-deny`, `miri`) or target is unavailable locally, record that gate as `Unverified (missing tool/target)` and proceed with available checks. Never treat a green tool as proof beyond its blind spots:
 
-| Change Surface | Required Gate Command | Residual Blind Spots (Verify Manually) |
+| Change Surface | Gate Command (if installed) | Residual Blind Spots (Verify Manually) |
 |---|---|---|
 | **Public Rust API** | `cargo semver-checks -p <pkg> --baseline-version <old> --target <t> --only-explicit-features --features <set>` | Behavioral breaks, some RPIT/lifetime/type-inference/coherence regressions |
 | **Cargo Features** | `cargo hack check -p <pkg> --feature-powerset --no-dev-deps` (use `--depth 2` in PRs; run in a clean copy/CI since `--no-dev-deps` temporarily edits `Cargo.toml`) | Runtime behavioral drift when features unify; exclude declared mutually exclusive combos |

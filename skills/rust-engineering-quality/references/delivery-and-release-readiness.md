@@ -52,4 +52,4 @@ assert_eq!(choose_link_strategy(None), LinkStrategy::Custom("unknown".into()));
 
 - **Reproducible inputs**: Apps/binaries commit `Cargo.lock` (`--locked` pins Cargo resolution; full reproducibility also requires pinned toolchains via `rust-toolchain.toml` and linker/build inputs). Run `cargo deny check advisories bans licenses sources` (`cargo audit` covers advisories only, not bans/licenses/sources).
 - **10-minute handover**: A new maintainer can clone, run documented test/release gates, identify affected deployed versions from logs/changelog, and locate short ADRs for irreversible decisions.
-- Report any unexecuted gate explicitly as **`Unverified-Hold`** (not `Pass`).
+- **Never download external binaries, install toolchains/targets, or assemble custom sysroots** to satisfy a gate unless explicitly requested; report any unexecuted gate explicitly as **`Unverified-Hold`** (not `Pass`).
