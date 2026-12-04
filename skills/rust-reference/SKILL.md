@@ -1,6 +1,6 @@
 ---
 name: rust-reference
-description: Verify factual Rust language semantics, Rust 2024 Edition (1.85+) changes, per-release feature stabilization and MSRV requirements, and subtle semantic edge cases (evaluation/Drop order, borrowing/NLL/variance, trait resolution/RPIT/dyn, memory layout/aliasing/UB, atomics/memory ordering, async/Pin, const evaluation, macro hygiene/patterns). Use when checking exact Rust version compatibility, resolving subtle semantic or soundness questions, or when a language fact directly changes the implementation choice. Do not use for routine syntax, general refactoring trade-offs, or high-level API design.
+description: Verify factual Rust language semantics, Rust 2024 Edition (1.85+) changes, per-release feature stabilization and MSRV requirements, and subtle semantic edge cases (evaluation/Drop/dropck, borrowing/NLL/variance/coercions, traits/GAT/Any/dyn, memory layout/aliasing/UB, MaybeUninit/ownership transfer, FFI/unwinding, atomics/memory ordering, async/Pin, const evaluation, macro hygiene/derive/proc-macros, iterator/collection contracts, numeric overflow/casts/floats, I/O & buffering, UTF-8/OsStr/Path, cfg/target/no_std). Use when checking exact Rust version compatibility, resolving subtle semantic or soundness questions, or when a language fact directly changes the implementation choice. Do not use for routine syntax, general refactoring trade-offs, or high-level API design.
 ---
 
 # Rust Reference (Layer 1: Facts & Compatibility)
@@ -32,18 +32,25 @@ Load **only** the reference file(s) relevant to the current question—do not re
 
 ### B. Language Semantics & Edge Cases (Rust 2024 Baseline)
 
-> Single source of truth: Edition 2021 -> 2024 migration deltas live in **Section A** (`references/edition-2024/`). Section B covers deep invariant semantics under the Rust 2024 baseline without duplicating migration matrices.
+> Single source of truth: Edition 2021 -> 2024 migration deltas live in **Section A** (`references/edition-2024/`). Section B covers deep invariant semantics under the Rust 2024 (`1.85.0`) baseline without duplicating migration matrices; individual APIs requiring newer `rustc` versions are annotated inline.
 
 | Question / Signal | Reference File |
 |---|---|
-| Expression evaluation order (including compound assignment), temporary lifetime extension whitelist, struct/tuple/array `Drop` order, `dropck`, `ManuallyDrop` / `mem::forget` / leak amplification | `references/evaluation-and-drop.md` |
-| Borrow checker / NLL limits, two-phase borrows, reborrowing, disjoint closure capture, subtyping & variance (`PhantomData`), lifetime elision & default trait object lifetimes | `references/borrowing-and-lifetimes.md` |
-| Coherence / orphan rules, method resolution (auto-ref/auto-deref), `dyn` compatibility & trait upcasting, HRTB (`for<'a>`), implied bounds, DST / `?Sized` | `references/types-and-traits.md` |
-| `#[repr(...)]` (`C`/`transparent`/`packed`), niche optimization, ZST pointers, aliasing & strict provenance, validity invariants (`MaybeUninit`, immediate UB), `unsafe impl Send/Sync` | `references/memory-layout-and-unsafe.md` |
-| Atomic `Ordering` (`Relaxed`/`Acquire`/`Release`/`AcqRel`/`SeqCst`), fences, `UnsafeCell` semantics, `Mutex` poisoning, `RwLock` reentrancy/starvation, `Condvar` spurious wakeups, `OnceLock`/`LazyLock` | `references/concurrency-and-atomics.md` |
-| `async` state-machine capture, `Send` inference across `.await`, `Pin<P>` / `Unpin` & structural pinning, `Future::poll` / `Waker` / cancellation-as-drop, `async fn in trait` boundaries | `references/async-and-pin.md` |
-| `const` vs. `static` (interior mutability trap), `const fn` & inline `const {}`, const promotion rules, const generics limits | `references/const-and-compile-time.md` |
-| `macro_rules!` hygiene & `$crate`, fragment specifier opacity (`:tt` vs. AST fragments), match guards / `#[non_exhaustive]` / `StructuralPartialEq`, `#[derive]` generic-bound traps | `references/macros-and-patterns.md` |
+| Expression evaluation order (including compound assignment), temporary lifetime extension whitelist, `Drop` order, `dropck`, `ManuallyDrop` / `mem::forget` / leak amplification, `?` propagation & labeled-block early exit | `references/semantics/evaluation-and-drop.md` |
+| Borrow checker / NLL conditional-return limits, two-phase borrows, `&mut` reborrowing vs. generic move, disjoint closure capture fallback, subtyping & variance (`PhantomData`), default trait object lifetimes | `references/semantics/borrowing-and-variance.md` |
+| Coherence / orphan rules, method resolution (auto-ref/auto-deref), `dyn` compatibility, HRTB (`for<'a>`), implied bounds, GAT required `where` clauses, `Box<dyn Any>::type_id()` trap, custom DST / `?Sized` | `references/semantics/traits-and-dispatch.md` |
+| `#[repr(...)]` (`C`/`transparent`/`packed` misaligned ref UB), niche optimization, ZST pointers, validity invariants (immediate UB), aliasing & strict provenance | `references/semantics/memory-layout-and-ub.md` |
+| `MaybeUninit` partial initialization & panic cleanup, `ptr::write`/`read`/`drop_in_place`, `Vec::set_len`, `Vec::from_raw_parts` & `Box::from_raw` allocator/layout contracts | `references/semantics/initialization-and-ownership-transfer.md` |
+| FFI ABI compatibility, `extern "C"` vs. `"C-unwind"`, `catch_unwind` boundaries, cross-FFI deallocation ownership, C callback lifetimes & opaque types | `references/semantics/ffi-and-unwinding.md` |
+| Atomic `Ordering` (`Relaxed`/`Acquire`/`Release`/`AcqRel`/`SeqCst` pitfalls), `atomic::fence`, `UnsafeCell` sole interior-mutability boundary, `RwLock` non-reentrancy & `OnceLock`/`LazyLock` recursive init deadlocks | `references/semantics/atomics-and-memory-model.md` |
+| `async` state-machine capture & `Send` inference across `.await`, `Pin<P>` / `Unpin` structural pinning & `Drop::drop(&mut self)`, `Future::poll` / `Waker` / cancellation-as-drop, `async fn in trait` boundaries | `references/semantics/async-and-pin.md` |
+| `const` inline duplication (interior mutability trap) vs. `static`, `const fn` & inline `const {}`, const promotion rules, const generics limits | `references/semantics/const-evaluation.md` |
+| `macro_rules!` hygiene & `$crate`, fragment specifier opacity (`:tt` vs. AST fragments), `#[derive]` mechanical generic-bound traps (`PhantomData`), constant pattern `StructuralPartialEq` | `references/semantics/macros-and-derive.md` |
+| `Iterator::next` resumption & `FusedIterator`, `size_hint`/`ExactSizeIterator` unsafe bounds-check prohibition, lazy-removal iterator (`drain`/`extract_if`) early-drop/`forget` contracts, `Hash`/`Eq`/`Ord` & interior-mutability key traps | `references/semantics/iterators-and-collection-contracts.md` |
+| Integer overflow (`overflow-checks`, `MIN / -1` panic), shift masking, `as` truncation/saturation vs. `TryFrom`, signed `%` vs. `rem_euclid`, float `NaN`/`-0.0`/`total_cmp` | `references/semantics/numeric-semantics.md` |
+| Short `read`/`write`, `read_exact` unspecified buffer on `Err`, `write_all` partial commits before `Err`, `BufReader::into_inner` data loss, `BufWriter` drop flush ignoring errors, `flush` vs. `sync_all` | `references/semantics/io-and-buffering.md` |
+| UTF-8 byte-boundary slicing panics, `char` vs. grapheme clusters, lossy `OsStr`/`Path` conversion irreversibility, `OsStr::as_encoded_bytes`, `Path::join` absolute/Windows prefix replacement | `references/semantics/text-and-paths.md` |
+| `#[cfg]` vs. `if cfg!(...)` type-checking differences, `target_pointer_width`/`target_endian`/`target_has_atomic`, compile-time vs. runtime CPU `target_feature`, `no_std` / `core` / `alloc` / `#[panic_handler]` | `references/semantics/target-and-platform.md` |
 
 ## 3. Fact-Checking Protocol
 
