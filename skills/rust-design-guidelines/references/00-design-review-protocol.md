@@ -56,7 +56,7 @@ assert!(!witness_accepts_padded_id(v2::parse_id)); // Behavioral break -> Block 
 ```
 
 For every B2/B3 change, pair two witnesses whenever feasible and sanity-check the test itself:
-1. **Must-compile / must-pass witness**: representative existing consumer code run against both baseline and candidate under the same target and feature set.
+1. **Must-compile / must-pass witness**: representative existing consumer code run against the candidate under the same target and feature set. In a Cargo package, `tests/*.rs` integration tests already compile as an external downstream crate (enforcing `pub` visibility, `#[non_exhaustive]`, `dyn`, and `E0034`); only create a separate temporary crate when verifying Cargo feature unification, `.crate` packaging, or baseline-vs.-candidate dependency swaps.
 2. **Intentionally-unsupported witness**: negative assertion or isolated `compile_fail` test proving you did not accidentally promise an unintended capability (e.g., external trait impl on a sealed trait).
 3. **Mutation sanity check**: temporarily break the exact commitment a positive witness claims to protect (e.g., add a `T: Clone` bound or drop `Send`) and verify the witness actually fails—preventing false-green tests.
 
