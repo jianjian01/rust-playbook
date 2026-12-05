@@ -1,6 +1,6 @@
 ---
 name: rust-design-guidelines
-description: Enforce Rust software design contracts, public API SemVer evolution, RPIT/RPITIT & auto-trait commitments, trait extension and dyn dispatch, standard trait laws, module/crate & dependency boundaries, Cargo feature additivity & no_std support, fallibility/cancellation/resource contracts, wire/persistence & CLI compatibility, and unsafe/FFI soundness boundaries. Use when designing, implementing, evolving, or reviewing public Rust APIs, published traits or structs (SemVer/minor releases), no_std/alloc/std Cargo features, Eq/Hash/Ord/standard trait impls, cross-module or cross-crate interfaces, wire/CLI formats, or unsafe/FFI wrappers. Do not use for trivial typo/comment edits, isolated private-function refactoring (use rust-refactoring), or pure Rust version/semantic lookups (use rust-reference).
+description: Design, evolve, and protect compatibility of published Rust crates and public APIs across minor/major releases: SemVer breaking changes (structs, enums, traits, function behavior), Cargo features and no_std, wire/CLI formats, and unsafe/FFI soundness. Use whenever changing a published crate's public API, preparing a minor release, or auditing contract compatibility. Do not use for trivial typo edits, private internal refactors (use rust-refactoring), or read-only PR reports (use rust-engineering-quality).
 ---
 
 # Rust Design Guidelines (Layer 3: Contracts & Architecture)
@@ -53,6 +53,6 @@ Load **`references/00-design-review-protocol.md`** for multi-boundary reviews, r
 
 - **Never** impose B2 ceremony (`#[non_exhaustive]`, sealed traits, public typestate, speculative crate splits) on B0/B1 code.
 - **Never** add `unsafe impl Send`/`Sync` to satisfy a guideline, or declare compatibility/soundness without running the applicable gate and noting its blind spots.
-- **Hand off cleanly**:
-  - Need exact language/Edition 2024/MSRV facts (`use<..>` stabilization, coherence, `unsafe extern` syntax, resolver rules)? Consult **`rust-reference`** (Layer 1).
-  - Contract is fixed and you need to choose or execute an internal implementation refactor? Hand off to **`rust-refactoring`** (Layer 2).
+- **Hand off cleanly (standalone-safe—if a companion skill is not installed, deliver the full contract audit verifiable at this layer and mark missing facts as `Unverified`)**:
+  - Need exact language/Edition 2024/MSRV facts (`use<..>` stabilization, coherence, `unsafe extern` syntax, resolver rules)? Consult **`rust-reference`** (Layer 1); if unavailable, verify with the local toolchain or record as `Unverified`.
+  - Contract is fixed and you need to choose or execute an internal implementation refactor? Hand off to **`rust-refactoring`** (Layer 2); if unavailable, keep edits bounded to the agreed contract and verify invariants with targeted tests.

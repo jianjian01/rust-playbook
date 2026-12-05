@@ -1,6 +1,6 @@
 # Fallibility, Cancellation & Effect Boundaries
 
-Use this guide when designing public error/panic contracts, stateful failure recovery, async cancellation semantics, resource shutdown APIs, or Sans-IO protocol boundaries. For internal error-type cleanup or lock/channel implementation patterns, see Layer 2 `failure-semantics-and-errors.md` and `async-concurrency-and-lifecycle.md`.
+Use this guide when designing public error/panic contracts, stateful failure recovery, async cancellation semantics, resource shutdown APIs, or Sans-IO protocol boundaries. For internal error-type cleanup or lock/channel implementation refactors, hand off to the **`rust-refactoring`** skill (when installed, see its failure-semantics and async-lifecycle playbooks); if `rust-refactoring` is not installed, keep changes scoped to the public contract and verify state/cancellation behavior with targeted tests here.
 
 ## 1. `Option` vs. `Result` vs. `panic!` as Public Contracts
 
@@ -18,7 +18,7 @@ Write `# Errors` and `# Panics` doc sections as **actionable clauses**: state (a
 
 Two fatal public error-design bugs:
 1. Merging "connect failed before send" and "sent, response lost" into one `Retryable` error.
-2. Providing a stateless `err.should_retry()` that ignores a **prior unknown outcome** or exhausted retry budget—if attempt 1 returned `ResponseLost` and attempt 2 returned `ConnectFailed`, retrying blindly still risks duplicate commits (see Layer 2 `failure-semantics-and-errors.md`).
+2. Providing a stateless `err.should_retry()` that ignores a **prior unknown outcome** or exhausted retry budget—if attempt 1 returned `ResponseLost` and attempt 2 returned `ConnectFailed`, retrying blindly still risks duplicate commits (for internal retry-loop refactoring, hand off to **`rust-refactoring`** if installed; otherwise model retry state explicitly as shown below).
 
 Expose explicit failure properties (`outcome_unknown`, `is_pre_send_transient`), preserve `Error::source()`, and make recovery decisions stateful over `(err, prior_unknown, attempts_left)`:
 

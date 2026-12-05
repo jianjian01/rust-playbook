@@ -56,20 +56,18 @@ for readme in ["README.md", "README.zh-CN.md"]:
         assert os.path.exists(link), f"{readme}: broken link './{link}'"
     print(f"  [OK] {readme}: relative links valid")
 
-# Validate cross-references in L2/L3/L4 reference docs
-all_ref_dirs = [f"skills/{s}/references" for s in [
-    "rust-reference", "rust-refactoring", "rust-design-guidelines", "rust-engineering-quality"
-]]
+# Validate intra-skill cross-references in L2/L3/L4 reference docs (standalone-install safe)
 for layer in ["rust-refactoring", "rust-design-guidelines", "rust-engineering-quality"]:
-    for doc in sorted(glob.glob(f"skills/{layer}/references/*.md")):
+    own_ref_dir = f"skills/{layer}/references"
+    for doc in sorted(glob.glob(f"{own_ref_dir}/*.md")):
         text = open(doc, encoding="utf-8").read()
         for ref in re.findall(r"`([a-z0-9-]+\.md)`", text):
             if ref == "SKILL.md":
                 continue
-            assert any(os.path.exists(os.path.join(d, ref)) for d in all_ref_dirs), (
-                f"{doc}: broken cross-reference `{ref}`"
+            assert os.path.exists(os.path.join(own_ref_dir, ref)), (
+                f"{doc}: cross-reference `{ref}` not found in {own_ref_dir} (breaks standalone skill install)"
             )
-print("  [OK] Cross-references across L2/L3/L4 valid")
+print("  [OK] Intra-skill cross-references across L2/L3/L4 valid (standalone-safe)")
 PY
 
 echo "==> 2. Running Rust 2024 doctests across L2, L3, and L4"
@@ -93,6 +91,87 @@ for tc in $TOOLCHAINS; do
         count=$((count + 1))
     done
     echo "  [OK] $count/26 reference files passed rustdoc --test --edition 2024"
+done
+
+echo "==> 3. Running L1 (rust-reference) Edition & version matrix checks"
+for tc in $TOOLCHAINS; do
+    python3 - "$tc" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+tc = sys.argv[1]
+rustc_cmd = ["rustc"] if tc == "default" else ["rustup", "run", tc, "rustc"]
+ver_out = subprocess.check_output(rustc_cmd + ["--version"], text=True).strip()
+m = re.search(r"rustc\s+(\d+)\.(\d+)\.", ver_out)
+assert m, f"Cannot parse rustc version: {ver_out}"
+minor = (int(m.group(1)), int(m.group(2)))
+print(f"  Toolchain: {ver_out}")
+
+def extract_rust_blocks(path):
+    text = open(path, encoding="utf-8").read()
+    return re.findall(r"```rust\n(.*?)```", text, re.S)
+
+def check_compile(code, edition, expect_pass, label, expect_err=None, run_main=None):
+    with tempfile.TemporaryDirectory() as td:
+        src = os.path.join(td, "snippet.rs")
+        out = os.path.join(td, "out")
+        full_code = code if run_main is None else f"{code}\nfn main() {{\n{run_main}\n}}\n"
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(full_code)
+        crate_args = ["--crate-type=bin"] if run_main is not None else ["--crate-type=lib"]
+        res = subprocess.run(
+            rustc_cmd + ["--edition", edition] + crate_args + ["-o", out, src],
+            capture_output=True,
+            text=True,
+        )
+        if expect_pass:
+            assert res.returncode == 0, f"{label} (edition {edition}): expected PASS, got error:\n{res.stderr}"
+            if run_main is not None:
+                run_res = subprocess.run([out], capture_output=True, text=True)
+                assert run_res.returncode == 0, f"{label} (edition {edition}): runtime assertion failed:\n{run_res.stderr}"
+        else:
+            assert res.returncode != 0, f"{label} (edition {edition}): expected FAIL, but compiled cleanly"
+            if expect_err:
+                assert expect_err in res.stderr, f"{label} (edition {edition}): expected '{expect_err}' in stderr, got:\n{res.stderr}"
+
+# 1) tail-expression-scope.md: Direction 1, Direction 2, and self-contained Fix
+tail_blocks = extract_rust_blocks("skills/rust-reference/references/edition-2024/tail-expression-scope.md")
+assert len(tail_blocks) >= 3, "Expected 3 rust blocks in tail-expression-scope.md"
+check_compile(tail_blocks[0], "2021", False, "tail-expression Direction 1", expect_err="E0597")
+check_compile(tail_blocks[0], "2024", True,  "tail-expression Direction 1")
+check_compile(tail_blocks[1], "2021", True,  "tail-expression Direction 2")
+check_compile(tail_blocks[1], "2024", False, "tail-expression Direction 2", expect_err="E0716")
+check_compile(tail_blocks[2], "2021", True,  "tail-expression Fixed (self-contained)")
+check_compile(tail_blocks[2], "2024", True,  "tail-expression Fixed (self-contained)")
+
+# 2) let-chains.md: Edition 2024 + rustc >= 1.88 matrix & short-circuit fallback
+let_blocks = extract_rust_blocks("skills/rust-reference/references/edition-2024/let-chains.md")
+assert len(let_blocks) >= 2, "Expected 2 rust blocks in let-chains.md"
+short_circuit_test = """
+    let mut fetched = false;
+    assert!(!{fn_name}(|| Some(1), |_| false, |_| { fetched = true; Some("admin") }));
+    assert!(!fetched, "short-circuit broken: fetch_role should not run when inactive");
+    assert!({fn_name}(|| Some(1), |_| true, |_| Some("admin")));
+"""
+check_compile(let_blocks[0], "2021", False, "let-chains syntax")
+if minor >= (1, 88):
+    check_compile(let_blocks[0], "2024", True, "let-chains syntax (rustc >= 1.88)", run_main=short_circuit_test.replace("{fn_name}", "check_access"))
+else:
+    check_compile(let_blocks[0], "2024", False, "let-chains syntax (rustc < 1.88)")
+check_compile(let_blocks[1], "2021", True, "let-chains compat fallback", run_main=short_circuit_test.replace("{fn_name}", "check_access_compat"))
+check_compile(let_blocks[1], "2024", True, "let-chains compat fallback", run_main=short_circuit_test.replace("{fn_name}", "check_access_compat"))
+
+# 3) if-let-scope.md: runtime drop-timing difference between Edition 2021 and 2024
+if_let_blocks = extract_rust_blocks("skills/rust-reference/references/edition-2024/if-let-scope.md")
+assert len(if_let_blocks) >= 1, "Expected rust block in if-let-scope.md"
+check_compile(if_let_blocks[0], "2021", True, "if-let-scope drop timing", run_main="assert!(!observe_else_lock_state(&Mutex::new(None)));")
+check_compile(if_let_blocks[0], "2024", True, "if-let-scope drop timing", run_main="assert!(observe_else_lock_state(&Mutex::new(None)));")
+
+print("  [OK] L1 Edition & version matrix checks passed (12 assertions)")
+PY
 done
 
 echo "==> All checks passed!"

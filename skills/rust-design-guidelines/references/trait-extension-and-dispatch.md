@@ -1,6 +1,6 @@
 # Trait Extension Rights, `dyn` Dispatch & Async Traits
 
-Use this guide when designing or evolving `pub trait` definitions, deciding open vs. sealed extension rights, preserving `dyn` compatibility, adding blanket impls, or exposing `async fn` / RPITIT in public traits. For internal concrete-vs-trait trade-offs, see Layer 2 `abstraction-detox-and-types.md`.
+Use this guide when designing or evolving `pub trait` definitions, deciding open vs. sealed extension rights, preserving `dyn` compatibility, adding blanket impls, or exposing `async fn` / RPITIT in public traits. For internal concrete-vs-trait refactoring trade-offs, hand off to the **`rust-refactoring`** skill (when installed, see its abstraction-detox playbook); if installed standalone, default B0/B1 internals to concrete types or closed enums unless a real polymorphic boundary exists.
 
 ## 1. Decide Extension Rights Before First Release
 

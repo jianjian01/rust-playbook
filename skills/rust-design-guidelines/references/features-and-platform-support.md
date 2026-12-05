@@ -1,6 +1,6 @@
 # Cargo Features, `no_std` & Platform Support Contracts
 
-Use this guide when adding or changing `[features]`, optional dependencies, `no_std`/`alloc` support, target-specific APIs, or `rust-version` (MSRV). For diagnosing local workspace feature-masking regressions during refactoring, see Layer 2 `testability-and-build-health.md`.
+Use this guide when adding or changing `[features]`, optional dependencies, `no_std`/`alloc` support, target-specific APIs, or `rust-version` (MSRV). For diagnosing local workspace feature-masking regressions during internal refactoring, hand off to the **`rust-refactoring`** skill (when installed, see its testability and build-health playbook); if installed standalone, inspect feature unification directly with `cargo tree -e features -p <pkg>` and an isolated package build (`--no-default-features`).
 
 ## 1. The Feature Additivity Law (`S ⊆ T`)
 

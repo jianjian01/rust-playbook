@@ -55,6 +55,13 @@ fn tail_owner_local_borrower() {
 Bind the owned value to a `let` declared **before** `slot` so `slot` drops before `owned` in both editions:
 
 ```rust
+struct DropRef<'a>(&'a str);
+impl Drop for DropRef<'_> {
+    fn drop(&mut self) {
+        let _ = self.0.len();
+    }
+}
+
 fn tail_owner_local_borrower_fixed() {
     let owned = String::from("temp");
     let mut slot: Option<DropRef<'_>> = None;

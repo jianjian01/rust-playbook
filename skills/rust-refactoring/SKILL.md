@@ -1,6 +1,6 @@
 ---
 name: rust-refactoring
-description: Execute safe, bounded Rust refactorings and evaluate production implementation trade-offs across ownership topology, clone/lifetime contagion, abstraction detox (concrete vs. enum vs. dyn vs. generics), failure/retry semantics, async lock/cancellation/shutdown lifecycle, state machines, data layout/performance, testability seams, and workspace feature/build health. Use when refactoring Rust code, breaking out of moving compiler-error loops, reviewing code quality, or choosing among competing implementations. Do not use for pure Rust version/semantic fact lookups (use rust-reference) or public API SemVer/trait/unsafe contract governance (use rust-design-guidelines).
+description: Fix Rust compile and borrow-checker errors (E0502/E0507/E0597/!Send), plan bounded behavior-preserving refactors, fix async cancellation or state bugs, and choose internal implementation trade-offs without unnecessary clones or Arc<Mutex> shortcuts. Use when editing Rust code to fix compiler errors, concurrency bugs, or internal structure. Do not use for trivial typo edits, read-only code reviews (use rust-engineering-quality), or public API SemVer contracts (use rust-design-guidelines).
 ---
 
 # Rust Refactoring (Layer 2: Execution Playbooks & Trade-Offs)
@@ -50,6 +50,6 @@ Load **`references/00-refactoring-protocol.md`** when planning a multi-file migr
 - Claiming "tests pass" or "faster" without actually running the relevant verification or benchmark.
 - Silently widening a private cleanup into an externally reachable public API or workspace-wide rewrite.
 
-**Hand off cleanly across layers (do not duplicate their content):**
-- **Need exact language/version guarantees** (`Drop` order, `Send`/`Pin` rules, variance, MSRV/Edition 2024 behavior)? Consult **`rust-reference`** (Layer 1).
-- **Changing an externally reachable `pub` signature, trait bound, exported auto-trait (`Send`/`Sync` via private fields!), Cargo feature contract, or `unsafe` invariant?** Stop and invoke **`rust-design-guidelines`** (Layer 3) before committing.
+**Hand off cleanly across layers (standalone-safe—if a companion skill is not installed, complete what can be verified here and state any unverified gaps explicitly):**
+- **Need exact language/version guarantees** (`Drop` order, `Send`/`Pin` rules, variance, MSRV/Edition 2024 behavior)? Consult **`rust-reference`** (Layer 1); if unavailable, verify against the local toolchain (`rustc --version` / `cargo check`) or mark as unverified.
+- **Changing an externally reachable `pub` signature, trait bound, exported auto-trait (`Send`/`Sync` via private fields!), Cargo feature contract, or `unsafe` invariant?** Stop and invoke **`rust-design-guidelines`** (Layer 3) before committing; if unavailable, verify compatibility with a minimal downstream caller under the target feature matrix and avoid speculative public changes.

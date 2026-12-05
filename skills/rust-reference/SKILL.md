@@ -1,6 +1,6 @@
 ---
 name: rust-reference
-description: Verify factual Rust language semantics, Rust 2024 Edition (1.85+) changes, per-release feature stabilization and MSRV requirements, and subtle semantic edge cases (evaluation/Drop/dropck, borrowing/NLL/variance/coercions, traits/GAT/Any/dyn, memory layout/aliasing/UB, MaybeUninit/ownership transfer, FFI/unwinding, atomics/memory ordering, async/Pin, const evaluation, macro hygiene/derive/proc-macros, iterator/collection contracts, numeric overflow/casts/floats, I/O & buffering, UTF-8/OsStr/Path, cfg/target/no_std). Use when checking exact Rust version compatibility, resolving subtle semantic or soundness questions, or when a language fact directly changes the implementation choice. Do not use for routine syntax, general refactoring trade-offs, or high-level API design.
+description: Verify Rust Edition 2024 changes, MSRV/rust-version compatibility, and exact rustc/Cargo language semantics before adopting modern syntax (e.g., let chains, RPIT capture, drop order, unsafe/UB, Pin). Use when refactoring for Edition 2024, checking MSRV constraints, or verifying compiler guarantees. Do not use for trivial typo edits, general refactoring plans, or read-only PR reviews.
 ---
 
 # Rust Reference (Layer 1: Facts & Compatibility)
@@ -9,11 +9,12 @@ Provide verified Rust facts so implementation choices match the target project's
 
 ## 1. Probe Project Constraints First
 
-Before answering version- or edition-sensitive questions, check the target workspace:
+Before answering version- or edition-sensitive questions, resolve **effective edition**, **actual toolchain**, and **declared MSRV** independently (prefer `cargo metadata --no-deps --format-version 1` when available, or inspect both crate and workspace-root `Cargo.toml`):
 
-1. `Cargo.toml` (and workspace root `Cargo.toml`): `edition`, `rust-version` (MSRV), crate target (`lib` vs. `bin`), and `#![no_std]` indicators.
-2. `rust-toolchain.toml` (if present): pinned toolchain channel/version.
-3. If neither `rust-version` nor a toolchain file is present, state your assumption explicitly (baseline: **Rust 2024 Edition / 1.85.0**) and avoid silently requiring newer features.
+1. **Effective `edition`**: Check `[package].edition` (resolving `edition.workspace = true` from `[workspace.package]`). If `edition` is omitted in an existing manifest, Cargo resolves it to **`2015`**—never silently assume `2024`.
+2. **Actual toolchain**: Check `rust-toolchain.toml` / `rust-toolchain`, local `rustc --version`, and CI config (if present).
+3. **Declared MSRV (`rust-version`) & target**: Check `[package].rust-version` (resolving `rust-version.workspace = true`), crate type (`lib` vs. `bin`), and `#![no_std]` indicators. If `rust-version` is omitted, record MSRV as **unknown** rather than assuming `1.85.0`.
+4. **Baseline vs. project constraints**: Treat **Rust 2024 / 1.85.0** solely as the reference baseline of these docs. When a project's MSRV is unknown, state that explicitly and annotate the minimum `rustc` version of any newer feature you recommend.
 
 ## 2. Route to the Right Reference
 
@@ -58,4 +59,4 @@ Load **only** the reference file(s) relevant to the current question—do not re
 - **Always connect facts to the project's MSRV & Edition**:
   - If the feature is available under the project's MSRV/Edition, recommend it directly.
   - If the project's MSRV is older, provide the cleanest equivalent fallback pattern.
-- **Separate facts from style**: Keep this layer strictly factual (what the language/compiler actually does). If the question turns into a design trade-off or refactoring choice, defer to `rust-refactoring` or `rust-design-guidelines`.
+- **Separate facts from style**: Keep this layer strictly factual (what the language/compiler actually does). If the question turns into a design trade-off or refactoring choice, defer to **`rust-refactoring`** or **`rust-design-guidelines`** (if installed; otherwise state the factual trade-offs concisely without inventing project-specific policy).
