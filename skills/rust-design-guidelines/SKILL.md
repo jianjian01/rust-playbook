@@ -53,6 +53,6 @@ Load **`references/00-design-review-protocol.md`** for multi-boundary reviews, r
 
 - **Never** impose B2 ceremony (`#[non_exhaustive]`, sealed traits, public typestate, speculative crate splits) on B0/B1 code.
 - **Never** add `unsafe impl Send`/`Sync` to satisfy a guideline, or declare compatibility/soundness without running the applicable gate and noting its blind spots.
-- **Hand off cleanly (standalone-safe—if a companion skill is not installed, deliver the full contract audit verifiable at this layer and mark missing facts as `Unverified`)**:
-  - Need exact language/Edition 2024/MSRV facts (`use<..>` stabilization, coherence, `unsafe extern` syntax, resolver rules)? Consult **`rust-reference`** (Layer 1); if unavailable, verify with the local toolchain or record as `Unverified`.
-  - Contract is fixed and you need to choose or execute an internal implementation refactor? Hand off to **`rust-refactoring`** (Layer 2); if unavailable, keep edits bounded to the agreed contract and verify invariants with targeted tests.
+- **Hand off cleanly (no speculative pre-loading; standalone-safe—if a companion skill is not installed, deliver the full contract audit verifiable at this layer and mark missing facts as `Unverified`)**:
+  - Need an exact language/Edition 2024/MSRV fact missing from this layer (`use<..>` stabilization, coherence, `unsafe extern` syntax, resolver rules)? Consult **`rust-reference`** (Layer 1); if unavailable, verify with the local toolchain or record as `Unverified`.
+  - Contract is fixed and you are executing a non-trivial internal implementation refactor? Hand off to **`rust-refactoring`** (Layer 2); if unavailable, keep edits bounded to the agreed contract and verify invariants with targeted tests.

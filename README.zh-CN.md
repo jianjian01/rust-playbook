@@ -177,7 +177,7 @@ rust-playbook/
 
 ## 校验
 
-全部 Skill 的 frontmatter、路由表、相对链接以及 L2–L4 的 26 篇 Rust 2024 doctest 均通过 [`scripts/verify.sh`](./scripts/verify.sh) 自动校验：
+全部 Skill 的 frontmatter、路由表、相对链接以及 L2–L4 的 27 篇 Rust 2024 doctest 均通过 [`scripts/verify.sh`](./scripts/verify.sh) 自动校验：
 
 ```bash
 # 使用当前默认 rustdoc 工具链校验

@@ -31,6 +31,7 @@ Load **`references/00-refactoring-protocol.md`** when planning a multi-file migr
 | Optimization improving a proxy metric (alloc count) while hurting retained memory or tail latency, intermediate `.collect()`, buffer reuse, large enum variants, AoS/SoA layout, I/O batching | `references/performance-and-data-layout.md` |
 | Measuring throughput vs. allocs vs. live heap/RSS vs. build time, `black_box`/release benchmark hygiene, structural hash-to-dense-index refactor with differential proof | `references/profiling-and-benchmarks.md` |
 | Untestable code tempting mock-trait explosion (clock/RNG/I/O seams, characterization tests); workspace build green while an isolated package/feature consumer fails (`cargo tree -e features`), compile-time/monomorphization hygiene | `references/testability-and-build-health.md` |
+| Modernizing legacy Rust boilerplate safely (`get_disjoint_mut`, `array_windows`, `let` chains / `if let` guards, `AsyncFnMut`, trait upcasting, `DropGuard`, `assert_matches!`, `cfg_select!`, `NumBuffer`, `algebraic_*`) within project MSRV/Edition | `references/modernizing-idioms.md` |
 
 ## 3. Execution Loop
 
@@ -50,6 +51,6 @@ Load **`references/00-refactoring-protocol.md`** when planning a multi-file migr
 - Claiming "tests pass" or "faster" without actually running the relevant verification or benchmark.
 - Silently widening a private cleanup into an externally reachable public API or workspace-wide rewrite.
 
-**Hand off cleanly across layers (standalone-safe—if a companion skill is not installed, complete what can be verified here and state any unverified gaps explicitly):**
-- **Need exact language/version guarantees** (`Drop` order, `Send`/`Pin` rules, variance, MSRV/Edition 2024 behavior)? Consult **`rust-reference`** (Layer 1); if unavailable, verify against the local toolchain (`rustc --version` / `cargo check`) or mark as unverified.
-- **Changing an externally reachable `pub` signature, trait bound, exported auto-trait (`Send`/`Sync` via private fields!), Cargo feature contract, or `unsafe` invariant?** Stop and invoke **`rust-design-guidelines`** (Layer 3) before committing; if unavailable, verify compatibility with a minimal downstream caller under the target feature matrix and avoid speculative public changes.
+**Hand off cleanly across layers (no speculative pre-loading; standalone-safe—if a companion skill is not installed, complete what can be verified here and state any unverified gaps explicitly):**
+- **Need an exact language/version guarantee not already covered in the loaded playbook** (`Drop` order, `Send`/`Pin` rules, variance, MSRV/Edition 2024 behavior)? Consult **`rust-reference`** (Layer 1); if unavailable, verify against the local toolchain (`rustc --version` / `cargo check`) or mark as unverified.
+- **Changing an externally reachable B2/B3 contract** (published `pub` signature, trait bound, exported auto-trait via private fields, Cargo feature contract, or `unsafe` invariant—**not** B0/B1 internal crates)? Stop and invoke **`rust-design-guidelines`** (Layer 3) before committing; if unavailable, verify compatibility with a minimal downstream caller under the target feature matrix and avoid speculative public changes.

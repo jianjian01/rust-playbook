@@ -177,7 +177,7 @@ rust-playbook/
 
 ## Verification
 
-Every skill's frontmatter, route table, relative links, and Rust 2024 doctests (26 reference files across Layers 2–4) are verified automatically via [`scripts/verify.sh`](./scripts/verify.sh):
+Every skill's frontmatter, route table, relative links, and Rust 2024 doctests (27 reference files across Layers 2–4) are verified automatically via [`scripts/verify.sh`](./scripts/verify.sh):
 
 ```bash
 # Run with your default rustdoc toolchain

@@ -90,7 +90,7 @@ for tc in $TOOLCHAINS; do
         "${CMD[@]}" --test --edition 2024 "$f" >/dev/null
         count=$((count + 1))
     done
-    echo "  [OK] $count/26 reference files passed rustdoc --test --edition 2024"
+    echo "  [OK] $count/27 reference files passed rustdoc --test --edition 2024"
 done
 
 echo "==> 3. Running L1 (rust-reference) Edition & version matrix checks"
