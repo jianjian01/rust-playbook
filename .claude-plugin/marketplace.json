@@ -1,0 +1,24 @@
+{
+  "name": "rust-playbook",
+  "owner": {
+    "name": "jianjian01"
+  },
+  "metadata": {
+    "description": "Four-layer Rust engineering skills for AI coding agents: version/semantic facts, bounded refactoring, public API & soundness contracts, and evidence-driven review/release gates.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "rust-playbook",
+      "description": "Complete four-layer Rust engineering playbook (rust-reference, rust-refactoring, rust-design-guidelines, rust-engineering-quality).",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/rust-reference",
+        "./skills/rust-refactoring",
+        "./skills/rust-design-guidelines",
+        "./skills/rust-engineering-quality"
+      ]
+    }
+  ]
+}

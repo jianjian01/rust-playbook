@@ -68,6 +68,18 @@ for layer in ["rust-refactoring", "rust-design-guidelines", "rust-engineering-qu
                 f"{doc}: cross-reference `{ref}` not found in {own_ref_dir} (breaks standalone skill install)"
             )
 print("  [OK] Intra-skill cross-references across L2/L3/L4 valid (standalone-safe)")
+
+# Validate .claude-plugin/marketplace.json if present
+import json
+mp_path = ".claude-plugin/marketplace.json"
+if os.path.exists(mp_path):
+    mp = json.loads(open(mp_path, encoding="utf-8").read())
+    assert mp.get("name") and isinstance(mp.get("plugins"), list) and mp["plugins"], f"{mp_path}: invalid marketplace structure"
+    for plugin in mp["plugins"]:
+        for sk in plugin.get("skills", []):
+            sk_md = os.path.join(sk, "SKILL.md")
+            assert os.path.exists(sk_md), f"{mp_path}: missing skill entry '{sk_md}'"
+    print(f"  [OK] {mp_path}: valid JSON and skill paths")
 PY
 
 echo "==> 2. Running Rust 2024 doctests across L2, L3, and L4"
