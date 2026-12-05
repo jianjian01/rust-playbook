@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Four-layer Rust engineering skills for AI coding agents: version/semantic facts, bounded refactoring, public API & soundness contracts, and evidence-driven review/release gates.",
-    "version": "1.0.0"
+    "version": "0.1.0"
   },
   "plugins": [
     {
