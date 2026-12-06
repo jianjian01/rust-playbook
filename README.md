@@ -29,6 +29,13 @@ npx skills add jianjian01/rust-playbook --skill rust-engineering-quality
 npx skills add jianjian01/rust-playbook --list
 ```
 
+Or install directly in **Claude Code** via the built-in plugin marketplace:
+
+```bash
+/plugin marketplace add jianjian01/rust-playbook
+/plugin install rust-playbook@rust-playbook
+```
+
 ## Four-Layer Architecture
 
 Each layer is packaged as an independent, standard `SKILL.md` skill with strict Single Source of Truth (SSOT) boundaries:

@@ -29,6 +29,13 @@ npx skills add jianjian01/rust-playbook --skill rust-engineering-quality
 npx skills add jianjian01/rust-playbook --list
 ```
 
+也可以在 **Claude Code** 中直接通过插件市场安装：
+
+```bash
+/plugin marketplace add jianjian01/rust-playbook
+/plugin install rust-playbook@rust-playbook
+```
+
 ## 四层架构
 
 每一层都是一个独立、符合通用 `SKILL.md` 规范的 Skill，遵循严格的单点事实来源（SSOT）边界：
